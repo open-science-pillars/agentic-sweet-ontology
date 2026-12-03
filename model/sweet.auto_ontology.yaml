@@ -1,0 +1,1021 @@
+data_layer:
+  databases:
+  - id: fa37067b-b759-53a4-a346-be347a6fa35f
+    dialect: postgres
+    schemas:
+    - id: 9d199bd8-caf9-5d00-8c40-afea72b70323
+      name: sweet
+      database_name: sweet
+      tables:
+      - id: a100a956-4bd7-5211-99c6-651c150ea46e
+        name: module
+        description: One SWEET ontology file (module), such as phenAtmoPrecipitation.
+        pk:
+        - module_id
+        type: base table
+        columns:
+        - id: 2bfa3a0d-336c-505e-b234-273b263f95e7
+          name: module_id
+          description: Surrogate key of the module.
+          type: integer
+          sample_values: []
+          is_nullable: false
+          is_unique: true
+        - id: b0be2941-2f20-5e1a-894c-47f50c5566ac
+          name: name
+          description: Module name as it appears in the IRI, e.g. phenAtmoPrecipitation.
+          type: text
+          sample_values:
+          - human
+          - humanAgriculture
+          - humanCommerce
+          - humanDecision
+          - humanEnvirAssessment
+          is_nullable: false
+          is_unique: true
+        - id: b7e1217b-a50d-5384-b3d9-7358dbf91bd3
+          name: iri
+          description: Ontology IRI, e.g. http://sweetontology.net/phenAtmoPrecipitation.
+          type: text
+          sample_values:
+          - http://sweetontology.net/human
+          - http://sweetontology.net/humanAgriculture
+          - http://sweetontology.net/humanCommerce
+          - http://sweetontology.net/humanDecision
+          - http://sweetontology.net/humanEnvirAssessment
+          is_nullable: false
+          is_unique: true
+        - id: a2b66968-2604-5eb7-9386-39ddbd35caa1
+          name: label
+          description: Human-readable title of the module.
+          type: text
+          sample_values:
+          - SWEET Ontology Human
+          - SWEET Ontology Human Agriculture
+          - SWEET Ontology Human Commerce
+          - SWEET Ontology Human Decision
+          - SWEET Ontology Human Environmental Assessment
+          is_nullable: true
+          is_unique: false
+        - id: bb3f69ba-fb9f-5024-9785-b4045651b672
+          name: facet
+          description: 'Top-level SWEET facet: human, matr (matter), phen (phenomena), proc (process), prop (property), realm,
+            rela (relation), repr (representation), state.'
+          type: text
+          sample_values:
+          - human
+          - matr
+          - phen
+          - proc
+          - prop
+          - realm
+          - rela
+          - repr
+          - state
+          is_nullable: false
+          is_unique: false
+        - id: 3a689a1f-e9cc-56cf-8a2b-b23fdf3c029f
+          name: facet_label
+          description: Spelled-out facet name, e.g. Phenomena.
+          type: text
+          sample_values:
+          - Human Activities
+          - Matter
+          - Phenomena
+          - Process
+          - Property
+          - Realm
+          - Relation
+          - Representation
+          - State
+          is_nullable: false
+          is_unique: false
+        - id: 7a9bead0-6a4f-573f-b881-7949ec42258b
+          name: version
+          description: owl:versionInfo of the module.
+          type: text
+          sample_values:
+          - 3.6.0
+          is_nullable: true
+          is_unique: false
+      - id: 0a4e6429-7f58-5558-9ada-fd950f553536
+        name: module_import
+        description: 'owl:imports between modules: which module depends on which.'
+        pk:
+        - module_id
+        - imported_module_id
+        type: base table
+        columns:
+        - id: c3688d09-e3e3-5742-841f-f129f27dc0ad
+          name: module_id
+          description: The importing module.
+          type: integer
+          sample_values: []
+          is_nullable: false
+          is_unique: false
+        - id: 421ee916-06a5-511a-8d11-a445d0a8cc39
+          name: imported_module_id
+          description: The module being imported.
+          type: integer
+          sample_values: []
+          is_nullable: false
+          is_unique: false
+      - id: 6d8c418d-adcc-560a-9d1d-46d923c82fb5
+        name: concept
+        description: 'Every named SWEET entity: classes, individuals and properties.'
+        pk:
+        - concept_id
+        type: base table
+        columns:
+        - id: e0e122a4-dfe0-56d2-880a-93005f6e131b
+          name: concept_id
+          description: Surrogate key of the concept.
+          type: integer
+          sample_values: []
+          is_nullable: false
+          is_unique: true
+        - id: 98635d53-1bf0-58c3-8496-174c44c4f21a
+          name: iri
+          description: Full IRI, e.g. http://sweetontology.net/phenAtmoPrecipitation/Hail.
+          type: text
+          sample_values:
+          - http://sweetontology.net/human/Behavior
+          - http://sweetontology.net/human/Census
+          - http://sweetontology.net/human/CivilDisturbance
+          - http://sweetontology.net/human/Colonization
+          - http://sweetontology.net/human/ConsumptiveUse
+          is_nullable: false
+          is_unique: true
+        - id: 94452968-9c97-5e80-a43d-c2c3247d8a1d
+          name: local_name
+          description: Last IRI segment, e.g. Hail. CamelCase, unique only within a module.
+          type: text
+          sample_values:
+          - 0.0117MYA
+          - 0.126MYA
+          - 0.781MYA
+          - 0MYA
+          - 1.806MYA
+          is_nullable: false
+          is_unique: false
+        - id: 9fe103df-d477-5df4-8643-1a07245d4cea
+          name: label
+          description: Lower-case English label, e.g. 'freezing rain'. Match on this for name lookups.
+          type: text
+          sample_values:
+          - 0.0117mya
+          - 0.126mya
+          - 0.781mya
+          - 0mya
+          - 1.806mya
+          is_nullable: false
+          is_unique: false
+        - id: 7517618d-71d6-5cee-8a8f-b8139ae90af1
+          name: definition
+          description: Textual definition where SWEET gives one. Null for about 90% of concepts.
+          type: text
+          sample_values:
+          - '#Aseismic'
+          - (Abbreviated MIBL.) An internal boundary layer caused by advection of air across a discontinuity in surface roughness.
+            When the new surface is rougher than the old one, the MIBL depth grows roughly as the 0.8 power of the ratio of
+            the two roughness lengths. In this example, the MIBL grows to include the whole surface layer.
+          - (Also called lamb-blasts, lamb-showers, lamb storm.) A slight fall of snow in the spring in England.
+          - (Also called littoral current.) The resultant current produced by waves being deflected at an angle by the shore.
+            In this case the current runs roughly parallel to the shoreline. The longshore current is capable of carrying
+            a certain amount of material as long as its velocity remains fairly constant; however, any obstruction, such as
+            a submarine rock ridge or a land point cutting across the path of the current, will cause loss of velocity and
+            consequent loss of carrying power.
+          - (Also called mackerel gale.) A wind that ruffles the water, favoring the catching of mackerel.
+          is_nullable: true
+          is_unique: false
+        - id: a47e16f7-0b77-5656-b6c1-fa5a58241a95
+          name: kind
+          description: class, individual, object_property or datatype_property.
+          type: text
+          sample_values:
+          - class
+          - datatype_property
+          - individual
+          - object_property
+          is_nullable: false
+          is_unique: false
+        - id: 4d702072-afe7-5894-91fd-59ea274242d7
+          name: module_id
+          description: The module whose namespace the concept lives in.
+          type: integer
+          sample_values: []
+          is_nullable: false
+          is_unique: false
+        - id: 990b2565-abd8-5347-927f-17abdb8f27ab
+          name: depth
+          description: Shortest number of parent steps up to a root concept; 0 for a root.
+          type: integer
+          sample_values:
+          - 0
+          - 1
+          - 2
+          - 3
+          - 4
+          - 5
+          - 6
+          - 7
+          - 8
+          - 9
+          is_nullable: false
+          is_unique: false
+        - id: 81efc4e1-8141-5df0-9849-457a1481fce0
+          name: is_deprecated
+          description: True when SWEET marks the concept owl:deprecated.
+          type: boolean
+          sample_values:
+          - false
+          - true
+          is_nullable: false
+          is_unique: false
+      - id: 090a89cd-5d18-57c5-a730-91972766a87e
+        name: concept_parent
+        description: 'Direct parent links: subClassOf, instance-of (rdf:type) and subPropertyOf.'
+        pk:
+        - concept_id
+        - parent_id
+        type: base table
+        columns:
+        - id: bcc6f1d1-de9d-5d4d-8ddf-417447d9a980
+          name: concept_id
+          description: The child concept.
+          type: integer
+          sample_values: []
+          is_nullable: false
+          is_unique: false
+        - id: 27b9fd1c-afed-5d04-852e-a08db5876976
+          name: parent_id
+          description: The parent concept.
+          type: integer
+          sample_values: []
+          is_nullable: false
+          is_unique: false
+        - id: 55512e6d-221a-5014-b493-0c384c2d9227
+          name: link_type
+          description: subclass_of, instance_of or subproperty_of.
+          type: text
+          sample_values:
+          - instance_of
+          - subclass_of
+          - subproperty_of
+          is_nullable: false
+          is_unique: false
+      - id: b18f4fc1-1020-5ff5-8c59-5aadf5a514a0
+        name: concept_ancestor
+        description: 'Transitive closure of concept_parent: every ancestor of every concept.'
+        pk:
+        - concept_id
+        - ancestor_id
+        type: base table
+        columns:
+        - id: aba270af-2fad-536c-b454-2af56a22ca7d
+          name: concept_id
+          description: The descendant concept.
+          type: integer
+          sample_values: []
+          is_nullable: false
+          is_unique: false
+        - id: 52843929-e9ef-570e-9c9f-a33e82a00b8e
+          name: ancestor_id
+          description: The ancestor concept.
+          type: integer
+          sample_values: []
+          is_nullable: false
+          is_unique: false
+        - id: dcc9ce91-f92f-5d34-8d9e-300d60181e3d
+          name: distance
+          description: Number of parent steps between the two; 1 is a direct parent.
+          type: integer
+          sample_values:
+          - 1
+          - 2
+          - 3
+          - 4
+          - 5
+          - 6
+          - 7
+          - 8
+          - 9
+          - 10
+          - 11
+          - 12
+          is_nullable: false
+          is_unique: false
+      - id: 13ab8826-5cda-58da-9a97-c7246b935a48
+        name: concept_relation
+        description: Non-hierarchical links between concepts, from OWL restrictions and individual assertions.
+        pk:
+        - relation_id
+        type: base table
+        columns:
+        - id: 65993986-fbe7-5892-87dc-fea5a6e910b5
+          name: relation_id
+          description: Surrogate key of the statement.
+          type: integer
+          sample_values: []
+          is_nullable: false
+          is_unique: true
+        - id: a0921958-d9b3-5d59-ab4a-bbd7ff1da59f
+          name: subject_id
+          description: The concept the statement is about.
+          type: integer
+          sample_values: []
+          is_nullable: false
+          is_unique: false
+        - id: a0abcfaf-9f04-530d-b925-ec710c047cba
+          name: predicate_id
+          description: The property concept naming the relation, e.g. hasSubstance.
+          type: integer
+          sample_values: []
+          is_nullable: false
+          is_unique: false
+        - id: b2cc3125-e0b1-5a6a-afd4-da6d19b5b1c1
+          name: object_id
+          description: The concept the subject is linked to.
+          type: integer
+          sample_values: []
+          is_nullable: false
+          is_unique: false
+        - id: 22d5e5ca-2513-5396-ad93-f639e1a497ba
+          name: quantifier
+          description: some (someValuesFrom), only (allValuesFrom), value (hasValue) or asserted (stated on an individual).
+          type: text
+          sample_values:
+          - asserted
+          - only
+          - some
+          - value
+          is_nullable: false
+          is_unique: false
+        - id: 15dba382-f9f1-5bb8-8e32-7a55f5ee9da0
+          name: axiom
+          description: subclass when the restriction is a necessary condition, equivalent when it is part of a definition,
+            assertion for individuals.
+          type: text
+          sample_values:
+          - assertion
+          - subclass
+          is_nullable: false
+          is_unique: false
+      - id: fc3d5cac-8ea9-53c7-903f-1dcca59825e9
+        name: concept_value
+        description: 'Literal values stated about concepts: unit symbols, numeric constants, notations.'
+        pk:
+        - value_id
+        type: base table
+        columns:
+        - id: 416e0ef1-2897-5699-b293-571893e05a69
+          name: value_id
+          description: Surrogate key of the value.
+          type: integer
+          sample_values: []
+          is_nullable: false
+          is_unique: true
+        - id: fc17ed18-bf42-5760-8576-191e510fec3f
+          name: concept_id
+          description: The concept the value describes.
+          type: integer
+          sample_values: []
+          is_nullable: false
+          is_unique: false
+        - id: edefd327-03fb-5da5-b228-4a0829dead16
+          name: property
+          description: Name of the property, e.g. hasSymbol, hasNumericValue, notation.
+          type: text
+          sample_values:
+          - dayOfYear
+          - hasCharge
+          - hasError
+          - hasIntegerValue
+          - hasLowerBound
+          is_nullable: false
+          is_unique: false
+        - id: 8814115e-6b68-5754-9cb0-e605c5277700
+          name: value
+          description: The literal, as text.
+          type: text
+          sample_values:
+          - '%'
+          - ''''
+          - ''''''
+          - '-1.0'
+          - '-2.0'
+          is_nullable: false
+          is_unique: false
+        - id: 5fed0cc0-0d18-5579-90a9-0ac3520fac82
+          name: datatype
+          description: XSD or other datatype IRI of the literal, when typed.
+          type: text
+          sample_values:
+          - http://qudt.org/schema/qudt/UCUMcs
+          - http://www.w3.org/2001/XMLSchema#decimal
+          - http://www.w3.org/2001/XMLSchema#integer
+          - http://www.w3.org/2001/XMLSchema#nonNegativeInteger
+          is_nullable: true
+          is_unique: false
+      - id: 4149013f-d414-5521-bff9-4b8d1549a44d
+        name: concept_equivalence
+        description: Pairs of SWEET concepts declared equivalent (equivalentClass, sameAs, equivalentProperty).
+        pk:
+        - concept_id
+        - equivalent_id
+        type: base table
+        columns:
+        - id: 868140a5-1d73-50ef-a56a-63f5ee2ea850
+          name: concept_id
+          description: One concept of the pair.
+          type: integer
+          sample_values: []
+          is_nullable: false
+          is_unique: false
+        - id: 06b7afb4-d3c4-5830-b699-5f351a5405ce
+          name: equivalent_id
+          description: The concept it is equivalent to.
+          type: integer
+          sample_values: []
+          is_nullable: false
+          is_unique: false
+        - id: d847ef1a-0437-599d-903e-edb6b7afa7c8
+          name: equivalence_type
+          description: equivalent_class, same_as or equivalent_property.
+          type: text
+          sample_values:
+          - equivalent_class
+          - equivalent_property
+          - same_as
+          is_nullable: false
+          is_unique: false
+      - id: ee3e0394-04cc-52fc-b17d-ebcedb521db0
+        name: external_mapping
+        description: Alignments from SWEET concepts to terms in other vocabularies.
+        pk:
+        - mapping_id
+        type: base table
+        columns:
+        - id: 4ab5fd7c-9151-5c92-ad98-10c0fc6d5062
+          name: mapping_id
+          description: Surrogate key of the mapping.
+          type: integer
+          sample_values: []
+          is_nullable: false
+          is_unique: true
+        - id: 05956c9f-b4e4-5c3f-b47c-c5a43356a9c4
+          name: concept_id
+          description: The SWEET concept.
+          type: integer
+          sample_values: []
+          is_nullable: false
+          is_unique: false
+        - id: c21ec17c-4bb5-59f1-b6aa-d7aeed50216f
+          name: vocabulary
+          description: 'Target vocabulary: GCMD, QUDT, DCAT, SSN, SOSA, PROV, ENVO or OTHER.'
+          type: text
+          sample_values:
+          - DCAT
+          - ENVO
+          - GCMD
+          - OTHER
+          - PROV
+          - QUDT
+          - SSN
+          is_nullable: false
+          is_unique: false
+        - id: 7cd074ca-bda8-5538-b636-4a75bf647d8d
+          name: target_iri
+          description: IRI of the term in the other vocabulary.
+          type: text
+          sample_values:
+          - http://purl.obolibrary.org/obo/ENVO_00000112
+          - http://purl.obolibrary.org/obo/ENVO_00000132
+          - http://purl.obolibrary.org/obo/ENVO_00000133
+          - http://purl.obolibrary.org/obo/ENVO_00000145
+          - http://purl.obolibrary.org/obo/ENVO_00000380
+          is_nullable: false
+          is_unique: false
+        - id: b3838484-c16f-5357-af33-dcc0c781b793
+          name: match_type
+          description: exact_match, close_match, related_match, equivalent_class, equivalent_property or same_as.
+          type: text
+          sample_values:
+          - close_match
+          - equivalent_class
+          - exact_match
+          - related_match
+          is_nullable: false
+          is_unique: false
+  foreign_keys:
+  - source_column_id: c3688d09-e3e3-5742-841f-f129f27dc0ad
+    target_column_id: 2bfa3a0d-336c-505e-b234-273b263f95e7
+  - source_column_id: 421ee916-06a5-511a-8d11-a445d0a8cc39
+    target_column_id: 2bfa3a0d-336c-505e-b234-273b263f95e7
+  - source_column_id: 4d702072-afe7-5894-91fd-59ea274242d7
+    target_column_id: 2bfa3a0d-336c-505e-b234-273b263f95e7
+  - source_column_id: bcc6f1d1-de9d-5d4d-8ddf-417447d9a980
+    target_column_id: e0e122a4-dfe0-56d2-880a-93005f6e131b
+  - source_column_id: 27b9fd1c-afed-5d04-852e-a08db5876976
+    target_column_id: e0e122a4-dfe0-56d2-880a-93005f6e131b
+  - source_column_id: aba270af-2fad-536c-b454-2af56a22ca7d
+    target_column_id: e0e122a4-dfe0-56d2-880a-93005f6e131b
+  - source_column_id: 52843929-e9ef-570e-9c9f-a33e82a00b8e
+    target_column_id: e0e122a4-dfe0-56d2-880a-93005f6e131b
+  - source_column_id: a0921958-d9b3-5d59-ab4a-bbd7ff1da59f
+    target_column_id: e0e122a4-dfe0-56d2-880a-93005f6e131b
+  - source_column_id: a0abcfaf-9f04-530d-b925-ec710c047cba
+    target_column_id: e0e122a4-dfe0-56d2-880a-93005f6e131b
+  - source_column_id: b2cc3125-e0b1-5a6a-afd4-da6d19b5b1c1
+    target_column_id: e0e122a4-dfe0-56d2-880a-93005f6e131b
+  - source_column_id: fc17ed18-bf42-5760-8576-191e510fec3f
+    target_column_id: e0e122a4-dfe0-56d2-880a-93005f6e131b
+  - source_column_id: 868140a5-1d73-50ef-a56a-63f5ee2ea850
+    target_column_id: e0e122a4-dfe0-56d2-880a-93005f6e131b
+  - source_column_id: 06b7afb4-d3c4-5830-b699-5f351a5405ce
+    target_column_id: e0e122a4-dfe0-56d2-880a-93005f6e131b
+  - source_column_id: 05956c9f-b4e4-5c3f-b47c-c5a43356a9c4
+    target_column_id: e0e122a4-dfe0-56d2-880a-93005f6e131b
+  joins:
+  - source_table_id: 0a4e6429-7f58-5558-9ada-fd950f553536
+    target_table_id: a100a956-4bd7-5211-99c6-651c150ea46e
+    join_columns:
+    - source: module_id
+      target: module_id
+  - source_table_id: 6d8c418d-adcc-560a-9d1d-46d923c82fb5
+    target_table_id: a100a956-4bd7-5211-99c6-651c150ea46e
+    join_columns:
+    - source: module_id
+      target: module_id
+  - source_table_id: 090a89cd-5d18-57c5-a730-91972766a87e
+    target_table_id: 6d8c418d-adcc-560a-9d1d-46d923c82fb5
+    join_columns:
+    - source: concept_id
+      target: concept_id
+  - source_table_id: b18f4fc1-1020-5ff5-8c59-5aadf5a514a0
+    target_table_id: 6d8c418d-adcc-560a-9d1d-46d923c82fb5
+    join_columns:
+    - source: concept_id
+      target: concept_id
+  - source_table_id: 13ab8826-5cda-58da-9a97-c7246b935a48
+    target_table_id: 6d8c418d-adcc-560a-9d1d-46d923c82fb5
+    join_columns:
+    - source: subject_id
+      target: concept_id
+  - source_table_id: fc3d5cac-8ea9-53c7-903f-1dcca59825e9
+    target_table_id: 6d8c418d-adcc-560a-9d1d-46d923c82fb5
+    join_columns:
+    - source: concept_id
+      target: concept_id
+  - source_table_id: 4149013f-d414-5521-bff9-4b8d1549a44d
+    target_table_id: 6d8c418d-adcc-560a-9d1d-46d923c82fb5
+    join_columns:
+    - source: concept_id
+      target: concept_id
+  - source_table_id: ee3e0394-04cc-52fc-b17d-ebcedb521db0
+    target_table_id: 6d8c418d-adcc-560a-9d1d-46d923c82fb5
+    join_columns:
+    - source: concept_id
+      target: concept_id
+semantic_layer:
+  terms:
+  - id: 84d3684b-5f54-5c86-88c9-bb04b2fa5898
+    name: Module
+    description: 'A SWEET module: one of the ~225 small ontologies the suite is split into. Each module belongs to one of
+      nine facets (top-level concept families) and owns the concepts whose IRIs sit in its namespace. Also called: ontology,
+      ontology file, namespace, SWEET ontology.'
+    generation_status: generated
+    generation_note: null
+    represents:
+    - a100a956-4bd7-5211-99c6-651c150ea46e
+    columns_attributes:
+    - id: 828736a8-fff3-555e-bda2-e2d38b118ea3
+      name: Module Id
+      description: Surrogate key of the module.
+      column_id: 2bfa3a0d-336c-505e-b234-273b263f95e7
+    - id: 6bff4180-16ae-516c-bd57-07f67d1d3cd6
+      name: Module Name
+      description: Module name as it appears in the IRI, e.g. phenAtmoPrecipitation.
+      column_id: b0be2941-2f20-5e1a-894c-47f50c5566ac
+    - id: 13a7d458-6180-59ac-b196-d47f511535e5
+      name: Module IRI
+      description: Ontology IRI, e.g. http://sweetontology.net/phenAtmoPrecipitation.
+      column_id: b7e1217b-a50d-5384-b3d9-7358dbf91bd3
+    - id: a83701f3-45bd-5e55-b7c2-6ed54400de90
+      name: Module Label
+      description: Human-readable title of the module.
+      column_id: a2b66968-2604-5eb7-9386-39ddbd35caa1
+    - id: 0c5345ec-1753-5728-a11a-35c6d5e27e24
+      name: Facet
+      description: 'Top-level SWEET facet: human, matr (matter), phen (phenomena), proc (process), prop (property), realm,
+        rela (relation), repr (representation), state.'
+      column_id: bb3f69ba-fb9f-5024-9785-b4045651b672
+    - id: 95e52840-3c03-5501-b599-681859278c59
+      name: Facet Label
+      description: Spelled-out facet name, e.g. Phenomena.
+      column_id: 3a689a1f-e9cc-56cf-8a2b-b23fdf3c029f
+    - id: bcd42f90-175d-5bea-9265-e1a81f2da8ae
+      name: Module Version
+      description: owl:versionInfo of the module.
+      column_id: 7a9bead0-6a4f-573f-b881-7949ec42258b
+  - id: 0707b6d8-c628-5086-b056-f2bf1e317076
+    name: Module Import
+    description: 'A dependency between two SWEET modules: the importing module reuses concepts of the imported one. Also called:
+      module dependency, owl:imports.'
+    generation_status: generated
+    generation_note: null
+    represents:
+    - 0a4e6429-7f58-5558-9ada-fd950f553536
+    columns_attributes:
+    - id: d9f0c5b0-67af-5b32-b455-876ea6c2fd9c
+      name: Importing Module
+      description: The importing module.
+      column_id: c3688d09-e3e3-5742-841f-f129f27dc0ad
+    - id: afdee113-3f8e-5629-a604-a3000ef22951
+      name: Imported Module
+      description: The module being imported.
+      column_id: 421ee916-06a5-511a-8d11-a445d0a8cc39
+  - id: 51705c9d-8164-592d-b8ee-cdc50b6c84f6
+    name: Concept
+    description: 'A named SWEET entity. Most are classes (kinds of thing, e.g. Thunderstorm); individuals are specific instances
+      (e.g. the unit ampere); object and datatype properties are the relations that link concepts. Filter on kind to pick
+      one sort. Also called: class, term, entity, SWEET concept, vocabulary term, keyword.'
+    generation_status: generated
+    generation_note: null
+    represents:
+    - 6d8c418d-adcc-560a-9d1d-46d923c82fb5
+    columns_attributes:
+    - id: f24d52bb-0962-54bd-a916-a7eebd666d38
+      name: Concept Id
+      description: Surrogate key of the concept.
+      column_id: e0e122a4-dfe0-56d2-880a-93005f6e131b
+    - id: 143531e3-7399-5cc1-9f6d-df00b7dd8f10
+      name: Concept IRI
+      description: Full IRI, e.g. http://sweetontology.net/phenAtmoPrecipitation/Hail.
+      column_id: 98635d53-1bf0-58c3-8496-174c44c4f21a
+    - id: 8a2ed9df-8f61-55d4-9106-b8bb13df6a28
+      name: Local Name
+      description: Last IRI segment, e.g. Hail. CamelCase, unique only within a module.
+      column_id: 94452968-9c97-5e80-a43d-c2c3247d8a1d
+    - id: eb1c7dd9-4df3-57f2-a794-47de8f15a991
+      name: Concept Label
+      description: Lower-case English label, e.g. 'freezing rain'. Match on this for name lookups.
+      column_id: 9fe103df-d477-5df4-8643-1a07245d4cea
+    - id: 6b025cb1-7989-5417-9636-8420f4ec00fe
+      name: Definition
+      description: Textual definition where SWEET gives one. Null for about 90% of concepts.
+      column_id: 7517618d-71d6-5cee-8a8f-b8139ae90af1
+    - id: 5f035225-ee4b-53e4-a237-dffd685d697b
+      name: Concept Kind
+      description: class, individual, object_property or datatype_property.
+      column_id: a47e16f7-0b77-5656-b6c1-fa5a58241a95
+    - id: 4f4bb87d-1506-51a6-ace3-ac95ad14948e
+      name: Home Module
+      description: The module whose namespace the concept lives in.
+      column_id: 4d702072-afe7-5894-91fd-59ea274242d7
+    - id: 9cc25c7c-40e8-52fe-bdfa-1f218c0f79bf
+      name: Hierarchy Depth
+      description: Shortest number of parent steps up to a root concept; 0 for a root.
+      column_id: 990b2565-abd8-5347-927f-17abdb8f27ab
+    - id: fbe265ef-0b08-5927-bd84-ad1d8be4e134
+      name: Deprecated
+      description: True when SWEET marks the concept owl:deprecated.
+      column_id: 81efc4e1-8141-5df0-9849-457a1481fce0
+  - id: e2af1607-dece-55b9-94b2-cccb4aa0db91
+    name: Parent Link
+    description: 'A direct, one-step link from a concept to its parent: a class to its superclass, an individual to its class,
+      or a property to its superproperty. Use it for children, parents and siblings; use Ancestor Link for anything deeper.
+      Also called: subclass, superclass, child, parent, is-a, broader, narrower.'
+    generation_status: generated
+    generation_note: null
+    represents:
+    - 090a89cd-5d18-57c5-a730-91972766a87e
+    columns_attributes:
+    - id: c132113f-d0bd-52ba-9360-03936c1c26db
+      name: Child Concept
+      description: The child concept.
+      column_id: bcc6f1d1-de9d-5d4d-8ddf-417447d9a980
+    - id: f32cc612-6e0a-5f6d-acd6-0dc9698ca9a8
+      name: Parent Concept
+      description: The parent concept.
+      column_id: 27b9fd1c-afed-5d04-852e-a08db5876976
+    - id: 4a2b53a3-e8f2-5f0f-b653-b081e7f405b5
+      name: Parent Link Type
+      description: subclass_of, instance_of or subproperty_of.
+      column_id: 55512e6d-221a-5014-b493-0c384c2d9227
+  - id: 4c1122f0-652a-5820-b0b7-b0b5345810b7
+    name: Ancestor Link
+    description: 'Every concept paired with each of its ancestors at any distance, precomputed so that ''all kinds of X''
+      or ''is X a kind of Y'' needs one join and no recursion. A concept is not its own ancestor. Also called: descendant,
+      ancestor, kind of, type of, subtree, transitive subclass.'
+    generation_status: generated
+    generation_note: null
+    represents:
+    - b18f4fc1-1020-5ff5-8c59-5aadf5a514a0
+    columns_attributes:
+    - id: 7da178b8-611b-563b-a342-e243eb67c684
+      name: Descendant Concept
+      description: The descendant concept.
+      column_id: aba270af-2fad-536c-b454-2af56a22ca7d
+    - id: adc243a0-bc9d-5f43-9dfe-41c78fd2e77e
+      name: Ancestor Concept
+      description: The ancestor concept.
+      column_id: 52843929-e9ef-570e-9c9f-a33e82a00b8e
+    - id: ccaa4746-858a-5e58-9ffa-54f451cb3afa
+      name: Ancestor Distance
+      description: Number of parent steps between the two; 1 is a direct parent.
+      column_id: dcc9ce91-f92f-5d34-8d9e-300d60181e3d
+  - id: 8e81e0f6-2f5c-51b2-a697-6f96761b7ebf
+    name: Concept Relation
+    description: 'A statement that one concept is linked to another through a SWEET property, e.g. Hail hasSubstance Ice.
+      Rows from class restrictions carry a quantifier (some, only, value); rows stated directly about individuals are ''asserted''.
+      Also called: relationship, property assertion, restriction, link, triple.'
+    generation_status: generated
+    generation_note: null
+    represents:
+    - 13ab8826-5cda-58da-9a97-c7246b935a48
+    columns_attributes:
+    - id: aaba67fa-21cc-54c2-aa42-d7fc02dc4170
+      name: Relation Id
+      description: Surrogate key of the statement.
+      column_id: 65993986-fbe7-5892-87dc-fea5a6e910b5
+    - id: 17aa1f59-0217-580e-af82-46a222b460e8
+      name: Relation Subject
+      description: The concept the statement is about.
+      column_id: a0921958-d9b3-5d59-ab4a-bbd7ff1da59f
+    - id: 01d46bb2-97e9-5d8c-b15c-f011acb0d953
+      name: Relation Predicate
+      description: The property concept naming the relation, e.g. hasSubstance.
+      column_id: a0abcfaf-9f04-530d-b925-ec710c047cba
+    - id: 94b5bacc-a460-5579-9b8d-657b8eb994d8
+      name: Relation Object
+      description: The concept the subject is linked to.
+      column_id: b2cc3125-e0b1-5a6a-afd4-da6d19b5b1c1
+    - id: 0119fc0b-959e-5edf-a94c-01b2aabad3bb
+      name: Relation Quantifier
+      description: some (someValuesFrom), only (allValuesFrom), value (hasValue) or asserted (stated on an individual).
+      column_id: 22d5e5ca-2513-5396-ad93-f639e1a497ba
+    - id: 67f155a6-908a-5f99-b2b6-2a9c22e0bc5f
+      name: Relation Axiom
+      description: subclass when the restriction is a necessary condition, equivalent when it is part of a definition, assertion
+        for individuals.
+      column_id: 15dba382-f9f1-5bb8-8e32-7a55f5ee9da0
+  - id: 83d86fda-929e-5483-9ebb-a984f3b5dbec
+    name: Concept Value
+    description: 'A literal fact about a concept, mostly units and constants: the symbol of a unit, a scaling number, a numeric
+      value, a UCUM notation. Also called: literal, symbol, numeric value, notation, constant.'
+    generation_status: generated
+    generation_note: null
+    represents:
+    - fc3d5cac-8ea9-53c7-903f-1dcca59825e9
+    columns_attributes:
+    - id: 51f9f019-11c1-5c53-8e07-b6283a655999
+      name: Value Id
+      description: Surrogate key of the value.
+      column_id: 416e0ef1-2897-5699-b293-571893e05a69
+    - id: 9494ca00-6242-5038-8f7a-8d1a1fa5a74c
+      name: Valued Concept
+      description: The concept the value describes.
+      column_id: fc17ed18-bf42-5760-8576-191e510fec3f
+    - id: 3e6f157f-4b69-5d49-9f8c-f7a187d605f1
+      name: Value Property
+      description: Name of the property, e.g. hasSymbol, hasNumericValue, notation.
+      column_id: edefd327-03fb-5da5-b228-4a0829dead16
+    - id: 8909aff3-afe3-56b7-b0c2-8f4edd11e6a0
+      name: Literal Value
+      description: The literal, as text.
+      column_id: 8814115e-6b68-5754-9cb0-e605c5277700
+    - id: f2184a7b-9e3a-51c5-8ee6-1dbd9d9d6b9c
+      name: Value Datatype
+      description: XSD or other datatype IRI of the literal, when typed.
+      column_id: 5fed0cc0-0d18-5579-90a9-0ac3520fac82
+  - id: 496dcd32-1fcc-5fd6-a914-33485a50db03
+    name: Equivalence
+    description: 'Two SWEET concepts declared to mean the same thing. This is where SWEET keeps its synonyms: an abbreviation
+      and its spelled-out form, or two names for one class. Stored once per direction, so every pair appears twice. Also called:
+      synonym, alias, same as, equivalent class, alternate name.'
+    generation_status: generated
+    generation_note: null
+    represents:
+    - 4149013f-d414-5521-bff9-4b8d1549a44d
+    columns_attributes:
+    - id: 10f8400d-4ac2-5a93-b9fa-fc150fea4aaf
+      name: Equivalence Concept
+      description: One concept of the pair.
+      column_id: 868140a5-1d73-50ef-a56a-63f5ee2ea850
+    - id: 658103fe-1202-55fd-a4f7-4b934a585361
+      name: Equivalent Concept
+      description: The concept it is equivalent to.
+      column_id: 06b7afb4-d3c4-5830-b699-5f351a5405ce
+    - id: a4d55729-292d-583b-b796-761234aa82fb
+      name: Equivalence Type
+      description: equivalent_class, same_as or equivalent_property.
+      column_id: d847ef1a-0437-599d-903e-edb6b7afa7c8
+  - id: f8789800-11d3-52c3-93ff-1f7dd632b34a
+    name: External Mapping
+    description: 'A published alignment between a SWEET concept and a term in another vocabulary: NASA GCMD science keywords,
+      QUDT units, DCAT, SSN/SOSA and a few others. match_type says how close the two are. Also called: alignment, crosswalk,
+      GCMD mapping, QUDT mapping, exact match.'
+    generation_status: generated
+    generation_note: null
+    represents:
+    - ee3e0394-04cc-52fc-b17d-ebcedb521db0
+    columns_attributes:
+    - id: 17d7e537-9e56-56ca-bca1-ffc19fe193f3
+      name: Mapping Id
+      description: Surrogate key of the mapping.
+      column_id: 4ab5fd7c-9151-5c92-ad98-10c0fc6d5062
+    - id: dfa0fc33-b589-5e1c-aa79-f7072dbd6026
+      name: Mapped Concept
+      description: The SWEET concept.
+      column_id: 05956c9f-b4e4-5c3f-b47c-c5a43356a9c4
+    - id: 2779ce9f-d2e4-58cd-9b62-c9eadc04fb9e
+      name: Target Vocabulary
+      description: 'Target vocabulary: GCMD, QUDT, DCAT, SSN, SOSA, PROV, ENVO or OTHER.'
+      column_id: c21ec17c-4bb5-59f1-b6aa-d7aeed50216f
+    - id: 18b75911-12e4-527b-8dba-ba9a1effcf46
+      name: Target IRI
+      description: IRI of the term in the other vocabulary.
+      column_id: 7cd074ca-bda8-5538-b636-4a75bf647d8d
+    - id: fdddb1b2-350a-5d8d-8ecf-d64ae114dd9e
+      name: Match Type
+      description: exact_match, close_match, related_match, equivalent_class, equivalent_property or same_as.
+      column_id: b3838484-c16f-5357-af33-dcc0c781b793
+  semantic_fks:
+  - column_attribute_id: 828736a8-fff3-555e-bda2-e2d38b118ea3
+    column_id: c3688d09-e3e3-5742-841f-f129f27dc0ad
+    use_in_join_paths: true
+  - column_attribute_id: 828736a8-fff3-555e-bda2-e2d38b118ea3
+    column_id: 421ee916-06a5-511a-8d11-a445d0a8cc39
+    use_in_join_paths: true
+  - column_attribute_id: 828736a8-fff3-555e-bda2-e2d38b118ea3
+    column_id: 4d702072-afe7-5894-91fd-59ea274242d7
+    use_in_join_paths: true
+  - column_attribute_id: f24d52bb-0962-54bd-a916-a7eebd666d38
+    column_id: bcc6f1d1-de9d-5d4d-8ddf-417447d9a980
+    use_in_join_paths: true
+  - column_attribute_id: f24d52bb-0962-54bd-a916-a7eebd666d38
+    column_id: 27b9fd1c-afed-5d04-852e-a08db5876976
+    use_in_join_paths: true
+  - column_attribute_id: f24d52bb-0962-54bd-a916-a7eebd666d38
+    column_id: aba270af-2fad-536c-b454-2af56a22ca7d
+    use_in_join_paths: true
+  - column_attribute_id: f24d52bb-0962-54bd-a916-a7eebd666d38
+    column_id: 52843929-e9ef-570e-9c9f-a33e82a00b8e
+    use_in_join_paths: true
+  - column_attribute_id: f24d52bb-0962-54bd-a916-a7eebd666d38
+    column_id: a0921958-d9b3-5d59-ab4a-bbd7ff1da59f
+    use_in_join_paths: true
+  - column_attribute_id: f24d52bb-0962-54bd-a916-a7eebd666d38
+    column_id: a0abcfaf-9f04-530d-b925-ec710c047cba
+    use_in_join_paths: true
+  - column_attribute_id: f24d52bb-0962-54bd-a916-a7eebd666d38
+    column_id: b2cc3125-e0b1-5a6a-afd4-da6d19b5b1c1
+    use_in_join_paths: true
+  - column_attribute_id: f24d52bb-0962-54bd-a916-a7eebd666d38
+    column_id: fc17ed18-bf42-5760-8576-191e510fec3f
+    use_in_join_paths: true
+  - column_attribute_id: f24d52bb-0962-54bd-a916-a7eebd666d38
+    column_id: 868140a5-1d73-50ef-a56a-63f5ee2ea850
+    use_in_join_paths: true
+  - column_attribute_id: f24d52bb-0962-54bd-a916-a7eebd666d38
+    column_id: 06b7afb4-d3c4-5830-b699-5f351a5405ce
+    use_in_join_paths: true
+  - column_attribute_id: f24d52bb-0962-54bd-a916-a7eebd666d38
+    column_id: 05956c9f-b4e4-5c3f-b47c-c5a43356a9c4
+    use_in_join_paths: true
+  sql_attributes:
+    manual:
+    - id: aee322bf-dc2d-5813-9b08-926e67a982f5
+      name: direct_child_count
+      description: 'Number of direct children of the concept: subclasses, instances or subproperties one step below it.'
+      sql: SELECT (SELECT COUNT(*) FROM "sweet"."sweet"."concept_parent" AS p WHERE p.parent_id = c.concept_id) AS "direct_child_count"
+        FROM "sweet"."sweet"."concept" AS c
+      sql_column_is:
+      - e0e122a4-dfe0-56d2-880a-93005f6e131b
+      - 27b9fd1c-afed-5d04-852e-a08db5876976
+      term_id: 51705c9d-8164-592d-b8ee-cdc50b6c84f6
+    - id: 091479ee-6fe8-516b-a935-5ab699e7caa3
+      name: descendant_count
+      description: Number of concepts anywhere below the concept in the hierarchy. The size of its subtree, not counting itself.
+      sql: SELECT (SELECT COUNT(*) FROM "sweet"."sweet"."concept_ancestor" AS a WHERE a.ancestor_id = c.concept_id) AS "descendant_count"
+        FROM "sweet"."sweet"."concept" AS c
+      sql_column_is:
+      - e0e122a4-dfe0-56d2-880a-93005f6e131b
+      - 52843929-e9ef-570e-9c9f-a33e82a00b8e
+      term_id: 51705c9d-8164-592d-b8ee-cdc50b6c84f6
+    - id: e202e90c-29cf-559d-8ec2-c9684e4bf724
+      name: is_leaf
+      description: 'True when nothing sits below the concept: the most specific terms in SWEET.'
+      sql: SELECT NOT EXISTS (SELECT 1 FROM "sweet"."sweet"."concept_parent" AS p WHERE p.parent_id = c.concept_id) AS "is_leaf"
+        FROM "sweet"."sweet"."concept" AS c
+      sql_column_is:
+      - e0e122a4-dfe0-56d2-880a-93005f6e131b
+      - 27b9fd1c-afed-5d04-852e-a08db5876976
+      term_id: 51705c9d-8164-592d-b8ee-cdc50b6c84f6
+    - id: e759bbf9-069d-584a-bc74-75646d2651b1
+      name: is_root
+      description: 'True when the concept has no parent: a top of one of SWEET''s hierarchies.'
+      sql: SELECT NOT EXISTS (SELECT 1 FROM "sweet"."sweet"."concept_parent" AS p WHERE p.concept_id = c.concept_id) AS "is_root"
+        FROM "sweet"."sweet"."concept" AS c
+      sql_column_is:
+      - e0e122a4-dfe0-56d2-880a-93005f6e131b
+      - bcc6f1d1-de9d-5d4d-8ddf-417447d9a980
+      term_id: 51705c9d-8164-592d-b8ee-cdc50b6c84f6
+    - id: 9a441549-4fb9-50c6-946b-73c273a6a239
+      name: has_definition
+      description: True when SWEET gives the concept a textual definition. Most concepts have a label only.
+      sql: SELECT c.definition IS NOT NULL AS "has_definition" FROM "sweet"."sweet"."concept" AS c
+      sql_column_is:
+      - 7517618d-71d6-5cee-8a8f-b8139ae90af1
+      term_id: 51705c9d-8164-592d-b8ee-cdc50b6c84f6
+    - id: 2bb94e7e-94fb-5391-a0f5-6b4d7e9ababb
+      name: has_gcmd_match
+      description: True when the concept is aligned to a NASA GCMD science keyword.
+      sql: SELECT EXISTS (SELECT 1 FROM "sweet"."sweet"."external_mapping" AS m WHERE m.concept_id = c.concept_id AND m.vocabulary
+        = 'GCMD') AS "has_gcmd_match" FROM "sweet"."sweet"."concept" AS c
+      sql_column_is:
+      - e0e122a4-dfe0-56d2-880a-93005f6e131b
+      - 05956c9f-b4e4-5c3f-b47c-c5a43356a9c4
+      - c21ec17c-4bb5-59f1-b6aa-d7aeed50216f
+      term_id: 51705c9d-8164-592d-b8ee-cdc50b6c84f6
+    - id: 1e2b566c-9d2b-5475-a439-75cdb2f77ab5
+      name: concept_count
+      description: Number of concepts whose home is the module.
+      sql: SELECT (SELECT COUNT(*) FROM "sweet"."sweet"."concept" AS k WHERE k.module_id = c.module_id) AS "concept_count"
+        FROM "sweet"."sweet"."module" AS c
+      sql_column_is:
+      - 2bfa3a0d-336c-505e-b234-273b263f95e7
+      - 4d702072-afe7-5894-91fd-59ea274242d7
+      term_id: 84d3684b-5f54-5c86-88c9-bb04b2fa5898
+    - id: 2362c4d6-6896-5ba0-a2b7-985cd66c0619
+      name: imported_by_count
+      description: 'Number of other modules that import the module: how widely its concepts are reused.'
+      sql: SELECT (SELECT COUNT(*) FROM "sweet"."sweet"."module_import" AS i WHERE i.imported_module_id = c.module_id) AS
+        "imported_by_count" FROM "sweet"."sweet"."module" AS c
+      sql_column_is:
+      - 2bfa3a0d-336c-505e-b234-273b263f95e7
+      - 421ee916-06a5-511a-8d11-a445d0a8cc39
+      term_id: 84d3684b-5f54-5c86-88c9-bb04b2fa5898
+    table: []
+    sql: []
+    bridge_table: []
+  custom_analyses:
+  - id: 3c1e1bd1-f385-593f-826b-097500be031f
+    name: concepts_per_facet
+    description: How many concepts of each kind each of the nine SWEET facets holds.
+    sql: SELECT m.facet_label, c.kind, COUNT(*) AS concept_count FROM "sweet"."sweet"."concept" AS c JOIN "sweet"."sweet"."module"
+      AS m ON m.module_id = c.module_id GROUP BY m.facet_label, c.kind ORDER BY m.facet_label, c.kind
+    sql_column_is:
+    - 3a689a1f-e9cc-56cf-8a2b-b23fdf3c029f
+    - a47e16f7-0b77-5656-b6c1-fa5a58241a95
+    - 4d702072-afe7-5894-91fd-59ea274242d7
+  - id: c2a7a4c2-5914-56c1-895d-034d2a4740ad
+    name: definition_coverage_by_facet
+    description: Share of classes in each facet that carry a textual definition. A gap measure for curation.
+    sql: SELECT m.facet_label, COUNT(*) AS class_count, COUNT(c.definition) AS defined_count, ROUND(100.0 * COUNT(c.definition)
+      / COUNT(*), 1) AS defined_percent FROM "sweet"."sweet"."concept" AS c JOIN "sweet"."sweet"."module" AS m ON m.module_id
+      = c.module_id WHERE c.kind = 'class' GROUP BY m.facet_label ORDER BY defined_percent DESC
+    sql_column_is:
+    - 3a689a1f-e9cc-56cf-8a2b-b23fdf3c029f
+    - 7517618d-71d6-5cee-8a8f-b8139ae90af1
+    - a47e16f7-0b77-5656-b6c1-fa5a58241a95
+  - id: efaaf2f5-752b-5a90-9c11-6527bf3bdfdc
+    name: gcmd_coverage_by_facet
+    description: Number of concepts in each facet aligned to a NASA GCMD science keyword.
+    sql: SELECT m.facet_label, COUNT(DISTINCT x.concept_id) AS gcmd_mapped_concepts FROM "sweet"."sweet"."external_mapping"
+      AS x JOIN "sweet"."sweet"."concept" AS c ON c.concept_id = x.concept_id JOIN "sweet"."sweet"."module" AS m ON m.module_id
+      = c.module_id WHERE x.vocabulary = 'GCMD' GROUP BY m.facet_label ORDER BY gcmd_mapped_concepts DESC
+    sql_column_is:
+    - c21ec17c-4bb5-59f1-b6aa-d7aeed50216f
+    - 05956c9f-b4e4-5c3f-b47c-c5a43356a9c4
+    - 3a689a1f-e9cc-56cf-8a2b-b23fdf3c029f
+  - id: b1c32926-11a3-56f9-9ccb-9fd7fa972a7c
+    name: largest_subtrees
+    description: 'The concepts with the most descendants: the broadest branches of SWEET.'
+    sql: SELECT c.label, m.name AS module_name, COUNT(*) AS descendant_count FROM "sweet"."sweet"."concept_ancestor" AS a
+      JOIN "sweet"."sweet"."concept" AS c ON c.concept_id = a.ancestor_id JOIN "sweet"."sweet"."module" AS m ON m.module_id
+      = c.module_id GROUP BY c.concept_id, c.label, m.name ORDER BY descendant_count DESC LIMIT 25
+    sql_column_is:
+    - 52843929-e9ef-570e-9c9f-a33e82a00b8e
+    - 9fe103df-d477-5df4-8643-1a07245d4cea
+    - b0be2941-2f20-5e1a-894c-47f50c5566ac
+  - id: 39b33508-d3ae-5811-8712-611074e94ff1
+    name: ambiguous_labels
+    description: 'Labels shared by more than one concept: the same word meaning different things in different modules.'
+    sql: SELECT c.label, COUNT(*) AS concept_count, STRING_AGG(m.name, ', ' ORDER BY m.name) AS modules FROM "sweet"."sweet"."concept"
+      AS c JOIN "sweet"."sweet"."module" AS m ON m.module_id = c.module_id GROUP BY c.label HAVING COUNT(*) > 1 ORDER BY concept_count
+      DESC, c.label
+    sql_column_is:
+    - 9fe103df-d477-5df4-8643-1a07245d4cea
+    - b0be2941-2f20-5e1a-894c-47f50c5566ac
+    - 4d702072-afe7-5894-91fd-59ea274242d7
+  - id: 31571d19-7f7c-5e12-bfa5-33de25b42186
+    name: most_used_relations
+    description: The SWEET properties used most often to link concepts, with how many statements use each.
+    sql: SELECT p.local_name AS property, COUNT(*) AS statement_count FROM "sweet"."sweet"."concept_relation" AS r JOIN "sweet"."sweet"."concept"
+      AS p ON p.concept_id = r.predicate_id GROUP BY p.local_name ORDER BY statement_count DESC
+    sql_column_is:
+    - a0abcfaf-9f04-530d-b925-ec710c047cba
+    - 94452968-9c97-5e80-a43d-c2c3247d8a1d
+zones: []

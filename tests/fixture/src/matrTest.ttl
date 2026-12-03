@@ -1,0 +1,14 @@
+@prefix : <http://sweetontology.net/matrTest/> .
+@prefix rel: <http://sweetontology.net/relaTest/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://sweetontology.net/matrTest> a owl:Ontology ; rdfs:label "Test Matter" .
+<http://sweetontology.net/relaTest> a owl:Ontology .
+<http://sweetontology.net/sweetAll> a owl:Ontology ; owl:imports <http://sweetontology.net/matrTest> .
+
+:Ice a owl:Class ; rdfs:label "ice"@en .
+:Unit a owl:Class ; rdfs:label "unit"@en .
+:ampere a owl:NamedIndividual , :Unit ; rdfs:label "ampere"@en ; rel:hasSymbol "A" .
+rel:hasSubstance a owl:ObjectProperty ; rdfs:label "has substance"@en .
+rel:hasSymbol a owl:DatatypeProperty .

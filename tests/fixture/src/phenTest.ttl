@@ -1,0 +1,19 @@
+@prefix : <http://sweetontology.net/phenTest/> .
+@prefix mat: <http://sweetontology.net/matrTest/> .
+@prefix rel: <http://sweetontology.net/relaTest/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+<http://sweetontology.net/phenTest> a owl:Ontology ;
+    owl:imports <http://sweetontology.net/matrTest> , <http://sweetontology.net/relaTest> ;
+    rdfs:label "Test Phenomena" ; owl:versionInfo "3.6.0" .
+
+:Phenomena a owl:Class ; rdfs:label "phenomena"@en .
+:Precipitation a owl:Class ; rdfs:subClassOf :Phenomena ; rdfs:label "precipitation"@en ;
+    rdfs:comment "Water falling from the sky." .
+:Hail a owl:Class ; rdfs:label "hail"@en ;
+    rdfs:subClassOf :Precipitation ,
+        [ a owl:Restriction ; owl:onProperty rel:hasSubstance ; owl:allValuesFrom mat:Ice ] .
+:Hailstone a owl:Class ; owl:equivalentClass :Hail .
+:UnlabelledThing a owl:Class ; rdfs:subClassOf :Phenomena .
