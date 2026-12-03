@@ -1,0 +1,387 @@
+From d7da04e5aebdd8729dce792560b077a6ca50f9db Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 3 Dec 2026 16:12:09 +0000
+Subject: [PATCH] Match subjects and products through an optional records.yaml
+
+The record of what has been unblinded matches a subject by its text, so one
+record under two spellings is two subjects and a second study of it is not
+seen. An optional records.yaml beside that record lists each record's id and
+the names it goes by; the tools read a name as its record before comparing.
+With no file nothing changes. A file that is wrong is refused.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01KLQLmvNmUJX4BZbYibG4oq
+---
+ tools/common.py             | 95 +++++++++++++++++++++++++++++++++++++
+ tools/explore.py            | 12 ++---
+ tools/held_out.py           | 31 +++++++++---
+ tools/parts/sf/acts.py      |  5 +-
+ tools/parts/sf/plan.py      | 12 ++++-
+ tools/parts/sf/release.py   |  3 +-
+ tools/selftests/held_out.py | 19 ++++++++
+ tools/selftests/sf.py       | 22 +++++++++
+ 8 files changed, 182 insertions(+), 17 deletions(-)
+
+diff --git a/tools/common.py b/tools/common.py
+index 6bf57a8..999c9ed 100644
+--- a/tools/common.py
++++ b/tools/common.py
+@@ -111,6 +111,101 @@ def json_lines(path, keep_unreadable: bool = True) -> list:
+     return out
+ 
+ 
++# ---------------------------------------------------------------- the names one record goes by
++# records.yaml, beside the record of what has been unblinded: an optional list a person keeps of the records the studies
++# there are about, each with the names it goes by. The tools match a subject and a product by text; with this file they
++# first read each name as the record it names, so two spellings of one record meet. With no file nothing changes.
++#   records:
++#     - id: gistemp
++#       doi: 10.7289/example            # optional; a name like any other
++#       names: ["GISTEMP v4", "GISS Surface Temperature Analysis"]
++RECORD_NAMES = "records.yaml"
++
++
++def name_form(text) -> str:
++    """A name as it is looked up: case, spacing and punctuation between words do not tell two names apart."""
++    return " ".join(t for t in re.split(r"[^a-z0-9.]+", str(text).casefold()) if t.strip("."))
++
++
++def record_names(folder) -> dict:
++    """{a name, as it is looked up: the id of the record it names}, from records.yaml in this folder; empty when there
++    is no file. A file that cannot be read as such a list, or that gives one name to two records, is a ValueError in
++    plain words: a list that is wrong must not pass as a list that is absent."""
++    path = Path(folder) / RECORD_NAMES
++    if not path.is_file():
++        return {}
++    try:
++        doc = load_yaml(path.read_text())
++    except Exception as e:  # the YAML package's own error; it is imported only where YAML is read
++        raise ValueError(f"{path} cannot be read as YAML ({e}); correct it, or remove it to match by text alone") from None
++    rows = doc.get("records") if isinstance(doc, dict) else None
++    if not isinstance(rows, list):
++        raise ValueError(f"{path} holds no list `records`; correct it, or remove it to match by text alone")
++    out = {}
++    for r in rows:
++        rid = " ".join(str(r.get("id") or "").split()) if isinstance(r, dict) else ""
++        if not name_form(rid):
++            raise ValueError(f"{path}: every record has an `id`; one has none")
++        more = r.get("names") or []
++        if not isinstance(more, list):
++            raise ValueError(f"{path}: the `names` of {rid} are a list")
++        for n in [rid, r.get("doi"), *more]:
++            form = name_form(n) if n not in (None, "") else ""
++            if form and out.setdefault(form, rid) != rid:
++                raise ValueError(f"{path}: the name `{n}` is given to two records ({out[form]} and {rid}); a name is one record's")
++    return out
++
++
++def subject_by_record(key, names: dict):
++    """A subject, as the records keep it (JSON, keys sorted), with every value that names a known record written as that
++    record's id. The key as it stands when there are no names or it is not such a subject."""
++    if not names or not isinstance(key, str):
++        return key
++    try:
++        subject = json.loads(key)
++    except ValueError:
++        return key
++
++    def known(v):
++        if isinstance(v, dict):
++            return {k: known(x) for k, x in v.items()}
++        return names.get(name_form(v), v)
++    return json.dumps(known(subject), sort_keys=True)
++
++
++def same_subject(a, b, names: dict) -> bool:
++    """Two subjects are one when they are written the same way, or when records.yaml says their names are one record's."""
++    return a == b or bool(names and a is not None and b is not None and subject_by_record(a, names) == subject_by_record(b, names))
++
++
++def names_not_known(key, names: dict) -> list:
++    """[(a value of this subject that records.yaml does not hold, the ids there that share a word with it)]; nothing when
++    there is no records.yaml: the list is only asked about where a person keeps one."""
++    if not names or not isinstance(key, str):
++        return []
++    try:
++        subject = json.loads(key)
++    except ValueError:
++        return []
++    values, out = [], []
++
++    def walk(v):
++        for x in (v.values() if isinstance(v, dict) else [v]):
++            walk(x) if isinstance(x, dict) else values.append(str(x))
++    walk(subject)
++    for v in values:
++        if name_form(v) not in names:
++            words = set(name_form(v).split())
++            out.append((v, sorted({rid for form, rid in names.items() if words & set(form.split())})))
++    return out
++
++
++def names_not_known_in_words(key, names: dict) -> list:
++    return [f"`{v}` is not a name in {RECORD_NAMES}" + (f" (it shares a word with: {', '.join(near)})" if near else "")
++            + ": if it is a record listed there under another name, a person adds the name, and the subject then meets that record's"
++            for v, near in names_not_known(key, names)]
++
++
+ # ---------------------------------------------------------------- the acts by people, with the platform they share
+ # The fields of `procedure.platform` in factory.yaml: where the acts are carried and asked about, written once. An act that
+ # is a pull request reads all five, the decision and the knowledge acceptance as pull requests included. A copy made before
+diff --git a/tools/explore.py b/tools/explore.py
+index 48aa479..acbdc38 100644
+--- a/tools/explore.py
++++ b/tools/explore.py
+@@ -593,7 +593,7 @@ def cmd_start(x: Exploration, a) -> None:
+         subject = {str(k): str(v) for k, v in (prop.get("subject") or {}).items()} if isinstance(prop.get("subject"), dict) else None
+         if not subject:
+             raise Refused("the proposal names no subject (key and value) the record can match on; nothing was started")
+-        if a.subject and subject_key(parse_subject(a.subject)) != subject_key(subject):
++        if a.subject and not common.same_subject(subject_key(parse_subject(a.subject)), subject_key(subject), sf.known_names(studies)):
+             raise Refused(f"`--subject {a.subject}` is not the subject of the proposal ({', '.join(f'{k}={v}' for k, v in subject.items())}): "
+                           "an exploratory study holds out its proposal's data, of its proposal's subject. Nothing was started")
+         fresh = {"file": str(fpath), "sha256": sf.sha_file(fpath), "kind": prop["kind"], "kind_in_words": prop["kind_in_words"],
+@@ -615,22 +615,22 @@ def cmd_start(x: Exploration, a) -> None:
+     if (studies / x.d.name).exists():
+         raise Refused(f"a study directory named {x.d.name} exists beside the record; an exploratory study and a study do not share a name")
+     record = studies / "unblindings.jsonl"
+-    key = subject_key(subject)
++    key, names = subject_key(subject), sf.known_names(studies)
+     for ln in record_lines(record):  # what was already opened or explored cannot be held out now
+-        if ln.get("key") == key and window and sf.windows_overlap(ln.get("window"), core(window)):
++        if common.same_subject(ln.get("key"), key, names) and window and sf.windows_overlap(ln.get("window"), core(window)):
+             raise Refused(f"the record of what has been unblinded says this subject and an overlapping window were already "
+                           f"{'explored' if ln.get('kind') == 'explored' else 'opened'} by {ln.get('study')}: data that has been "
+                           "looked at cannot be held out")
+     others = []
+     for ln in record_lines(record):  # what another exploratory study held out for this subject is sandboxed here too
+-        if ln.get("kind") == "held-out" and ln.get("subject") == key and (ln.get("held_out") or {}).get("window"):
++        if ln.get("kind") == "held-out" and common.same_subject(ln.get("subject"), key, names) and (ln.get("held_out") or {}).get("window"):
+             w = ln["held_out"]["window"]
+             if working and sf.windows_overlap(core(working), core(w)):
+                 raise Refused(f"{ln.get('exploration')} held out {w['start']} to {'onward' if w.get('open_ended') else w['end']} for this subject, and "
+                               "the working window given here reaches into it: what one exploratory study held out, another does not explore")
+             if w != window and w not in others:
+                 others.append(w)
+-        if ln.get("kind") == "held-out" and ln.get("subject") == key and (ln.get("held_out") or {}).get("cut_off"):
++        if ln.get("kind") == "held-out" and common.same_subject(ln.get("subject"), key, names) and (ln.get("held_out") or {}).get("cut_off"):
+             c = ln["held_out"]["cut_off"]
+             if working and working["end"] > c:
+                 raise Refused(f"{ln.get('exploration')} held out the release after {c} for this subject, and the working window given here "
+@@ -1479,7 +1479,7 @@ def study_problems(x: Exploration, study_dir: Path) -> list:
+     held = (plan.get("data") or {}).get("held_out") or {}
+     spec = (plan.get("tests") or {}).get("held-out") or {}
+     pair = spec.get("pair") or held.get("pair")
+-    if not pair or sf.subject_key({}, {"pair": pair}) != subject_key(sa["subject"]):
++    if not pair or not common.same_subject(sf.subject_key({}, {"pair": pair}), subject_key(sa["subject"]), sf.known_names(x.record().parent)):
+         p.append("the plan's held-out subject (`pair`) is not the subject of this exploratory study, written the same way: the "
+                  "record matches on it, so a different spelling would hide what was explored")
+     window = sf.window_of(spec.get("window") or held.get("window"))
+diff --git a/tools/held_out.py b/tools/held_out.py
+index 485ca90..b8bba8b 100644
+--- a/tools/held_out.py
++++ b/tools/held_out.py
+@@ -248,16 +248,32 @@ def identity(name) -> tuple:
+     return " ".join(family), version
+ 
+ 
+-def product_match(product, names) -> str | None:
+-    """`same` when one of the names is the product's family (any version), `near` when the product's words stand inside a name or a
+-    name's inside the product's, whole words only (ERA5 and ERA5-Land, VIIRS and a collection of MODIS and VIIRS), else None."""
++def known_names(folder) -> dict:
++    """The names records.yaml in this folder gives its records (common.record_names); a list that is wrong is refused."""
++    try:
++        return common.record_names(folder) if folder else {}
++    except ValueError as e:
++        raise Refused(str(e)) from None
++
++
++def record_of(name, known: dict | None) -> str | None:
++    """The record records.yaml says this name is: by the whole name, else by its family (the name without its version)."""
++    if not known or not name:
++        return None
++    return known.get(common.name_form(name)) or known.get(common.name_form(identity(name)[0]))
++
++
++def product_match(product, names, known: dict | None = None) -> str | None:
++    """`same` when one of the names is the product's family (any version) or records.yaml says the two name one record, `near`
++    when the product's words stand inside a name or a name's inside the product's, whole words only (ERA5 and ERA5-Land, VIIRS
++    and a collection of MODIS and VIIRS), else None."""
+     fam = identity(product)[0]
+     if not fam:
+         return None
+-    near = None
++    near, rid = None, record_of(product, known)
+     for n in names:
+         other = identity(n)[0]
+-        if other == fam:
++        if other == fam or (rid and record_of(n, known) == rid):
+             return "same"
+         if other and (f" {fam} " in f" {other} " or f" {other} " in f" {fam} "):
+             near = "near"
+@@ -367,6 +383,7 @@ def analysed_check(reach: list, studies) -> tuple:
+     """(the overlaps, refused; the notes for the scientist to judge at the registration; the lines checked against)."""
+     out, notes = [], []
+     lines = analysed_lines(studies, notes)
++    known = known_names(studies)
+     all_names = sorted({n for r in reach for n in r["names"]})
+     for ln in lines:
+         seen_any = False
+@@ -375,7 +392,7 @@ def analysed_check(reach: list, studies) -> tuple:
+                 continue
+             first, last = max(r["start"], str(ln["from"])), min(r["end"] or str(ln["until"]), str(ln["until"]))
+             where = region_meets(ln.get("region"), r.get("region"))
+-            match = product_match(ln.get("product"), r["names"])
++            match = product_match(ln.get("product"), r["names"], known)
+             what = f"{', '.join(r['names'][:2])}{' in ' + r['region'] if r.get('region') else ''} from {first} to {last}"
+             work = f"your own work {ln.get('cited')} (\"{ln.get('title')}\", {ln.get('library')} in your library)"
+             if match:
+@@ -1008,7 +1025,7 @@ def on_record(path, studies) -> dict:
+     sha = sha_file(Path(path))
+     lines = record_lines(Path(studies))
+     mine = [ln for ln in lines if ln.get("proposal_sha256") == sha]
+-    same = [ln for ln in lines if ln.get("subject") == subject_key(p.get("subject"))]
++    same = [ln for ln in lines if common.same_subject(ln.get("subject"), subject_key(p.get("subject")), known_names(studies))]
+     return {"on_record": bool(mine), "sha256": sha, "for_this_subject": len(same),
+             "position": (same.index(mine[0]) + 1) if mine and mine[0] in same else None}
+ 
+diff --git a/tools/parts/sf/acts.py b/tools/parts/sf/acts.py
+index 999c376..43f4796 100644
+--- a/tools/parts/sf/acts.py
++++ b/tools/parts/sf/acts.py
+@@ -952,12 +952,15 @@ def registration_evidence(study: Study, a) -> dict:
+     on_record = record_lines(study)
+     spec = plan["tests"]["held-out"]
+     key, window = subject_key(plan, spec), window_for(plan, spec)
+-    same = [ln for ln in on_record if ln.get("key") == key and windows_overlap(ln.get("window"), window)]
++    names = known_names(unblindings_path(study).parent)
++    same = [ln for ln in on_record if common.same_subject(ln.get("key"), key, names) and windows_overlap(ln.get("window"), window)]
+     say(f"unblindings already on record beside this study: {len(on_record)}, of which {len(same)} are of this subject and an "
+         "overlapping window" + ("" if not on_record else " (read them: the record matches subjects by text, a person "
+                                                        "matches them by meaning)"))
+     for ln in same + [ln for ln in on_record if ln not in same][-20:]:
+         say(("  SAME SUBJECT  " if ln in same else "  ") + json.dumps(ln, sort_keys=True))
++    for words in common.names_not_known_in_words(key, names):
++        say("  for the scientist to judge: " + words)
+     data = {"plan_sha": psha, "code": code, "output-records": bound, "after_unblinding": after_unblinding, "request": request,
+             "uv_environments": environments,
+             "definition": {k: definition[k] for k in ("path", "sha256", "files", "version", "models", "skills", "knowledge", "tools")},
+diff --git a/tools/parts/sf/plan.py b/tools/parts/sf/plan.py
+index 68a54bb..8d79fe2 100644
+--- a/tools/parts/sf/plan.py
++++ b/tools/parts/sf/plan.py
+@@ -956,6 +956,14 @@ def record_lines(study: Study) -> list:
+     return common.json_lines(unblindings_path(study))
+ 
+ 
++def known_names(folder) -> dict:
++    """The names records.yaml in this folder gives its records (common.record_names); a list that is wrong is refused."""
++    try:
++        return common.record_names(folder)
++    except ValueError as e:
++        raise Refused(str(e)) from None
++
++
+ def own_line(ev: list, line: dict) -> bool:
+     """A line of the record is this study's own only when the fingerprint it carries is that of an
+     `unblinding.started` event in this study's log. The directory's name proves nothing."""
+@@ -977,7 +985,7 @@ def earlier_unblindings(study: Study, plan: dict, spec: dict, ev: list) -> list:
+     if is_system_trial(plan):
+         return []
+     key, window = subject_key(plan, spec), window_for(plan, spec)
+-    lines = record_lines(study)
++    lines, names = record_lines(study), known_names(unblindings_path(study).parent)
+     cuts = {ln.get("started"): (ln.get("held_out") or {}).get("cut_off") for ln in lines if ln.get("kind") == "held-out"}
+ 
+     def explored_window(e: dict):
+@@ -986,7 +994,7 @@ def earlier_unblindings(study: Study, plan: dict, spec: dict, ev: list) -> list:
+             return {"start": "0001-01-01", "end": cuts[e["started"]]}
+         return e.get("window")
+     return [{k: e.get(k) for k in ("study", "dir", "test", "window", "at")} for e in lines
+-            if not own_line(ev, e) and e.get("key") == key and windows_overlap(explored_window(e), window)]
++            if not own_line(ev, e) and common.same_subject(e.get("key"), key, names) and windows_overlap(explored_window(e), window)]
+ 
+ 
+ def record_problems(study: Study, ev: list) -> list:
+diff --git a/tools/parts/sf/release.py b/tools/parts/sf/release.py
+index e7ce84a..ea71206 100644
+--- a/tools/parts/sf/release.py
++++ b/tools/parts/sf/release.py
+@@ -176,9 +176,10 @@ def release_sandboxes(study: Study, plan: dict | None, ev: list) -> list:
+     key = None
+     with contextlib.suppress(KeyError, TypeError, AttributeError):
+         key = subject_key(plan, plan["tests"]["held-out"]) if plan else None
++    names = known_names(unblindings_path(study).parent)
+     for ln in record_lines(study):
+         c = (ln.get("held_out") or {}).get("cut_off") if ln.get("kind") == "held-out" else None
+-        if c and (set(ln.get("working_files") or []) & files or (key is not None and ln.get("subject") == key)):
++        if c and (set(ln.get("working_files") or []) & files or (key is not None and common.same_subject(ln.get("subject"), key, names))):
+             out.append({"cut_off": c, "by": f"the exploratory study {ln.get('exploration')}"})
+     return out
+ 
+diff --git a/tools/selftests/held_out.py b/tools/selftests/held_out.py
+index 2e54ef0..db7008c 100644
+--- a/tools/selftests/held_out.py
++++ b/tools/selftests/held_out.py
+@@ -436,6 +436,25 @@ def selftest() -> int:
+                   "nowhere in the held-out data is said, and datasets of your library not on this record are named",
+                   "checks the record, not that the claim holds" in notes and "is named nowhere in the held-out data" in notes and "not on this record" in notes)
+             (lib / "library.yaml").write_text(yaml.safe_dump({"entries": []}))
++            listed = Path(tempfile.mkdtemp(dir=tmp))
++            check("records.yaml: with no file nothing is known, and two names of one product do not match, as before",
++                  known_names(listed) == {} and product_match("GISTEMP v4", ["GISS Surface Temperature Analysis"]) is None
++                  and not common.same_subject(subject_key({"record": "GMST"}), subject_key({"record": "global-surface-temperature"}), {}))
++            (listed / common.RECORD_NAMES).write_text(yaml.safe_dump({"records": [
++                {"id": "gistemp", "doi": "10.0000/example", "names": ["GISS Surface Temperature Analysis"]},
++                {"id": "global-surface-temperature", "names": ["GMST"]}]}))
++            known = known_names(listed)
++            check("records.yaml: two names of one record are the same product, whatever version either carries; an unlisted name is not",
++                  product_match("GISTEMP v4", ["GISS Surface Temperature Analysis"], known) == "same"
++                  and product_match("10.0000/example", ["gistemp"], known) == "same" and product_match("HadCRUT5", ["gistemp"], known) is None)
++            check("records.yaml: a subject meets itself under another name of its record, and by punctuation between its words",
++                  common.same_subject(subject_key({"record": "GMST", "series": "monthly"}), subject_key({"series": "monthly", "record": "Global Surface Temperature"}), known)
++                  and not common.same_subject(subject_key({"record": "GMST"}), subject_key({"record": "gistemp"}), known))
++            check("records.yaml: a value the list does not hold is said, with the records it shares a word with",
++                  common.names_not_known(subject_key({"record": "surface temperature, global", "series": "GMST"}), known)
++                  == [("surface temperature, global", ["gistemp", "global-surface-temperature"])])
++            (listed / common.RECORD_NAMES).write_text(yaml.safe_dump({"records": [{"id": "a", "names": ["x"]}, {"id": "b", "names": ["X"]}]}))
++            check("records.yaml: a name given to two records is refused", "given to two records" in (refused(known_names, listed) or ""))
+             gap = reach_of("contrasting-conditions", [], [{"id": "a", "series": "X", "start": "2000-01-01", "end": "2000-12-31"},
+                                                         {"id": "b", "series": "X", "start": "2010-01-01", "end": "2010-12-31"}], {}, {"subject": {}})
+             check("0.55 review L3: two separate periods of one series stay two spans; spans that touch are merged", len(gap) == 2 and len(reach_of(
+diff --git a/tools/selftests/sf.py b/tools/selftests/sf.py
+index 24b31f2..5e77c9f 100644
+--- a/tools/selftests/sf.py
++++ b/tools/selftests/sf.py
+@@ -2530,6 +2530,28 @@ def selftest() -> int:
+               check_log(second, _posted(second))["status"] == EXPLORATORY
+               and check_log(first, _posted(first))["status"] == READY)
+ 
++        spelt = [copy.deepcopy(PLAN) for _ in range(4)]
++        for o, name in zip(spelt, ("HARBOR-TIDE-GAUGE", "the harbor gauge", "RIVER-MOUTH-GAUGE", "the river mouth gauge")):
++            o["data"]["held_out"]["pair"] = {"gauge": name}
++        third, fourth = _fresh(tmp, "a21n", plan=spelt[0]), _fresh(tmp, "a22n", plan=spelt[1])
++        names_file = third.d.parent / "records.yaml"
++        names_file.write_text(yaml.safe_dump({"records": [{"id": "harbor-tide-gauge", "names": ["the harbor gauge"]}]}))
++        for o in (third, fourth):
++            _to_registration(o)
++            open_and_review(o)
++        check("records.yaml: a second study of the same record under another of its names is exploratory, the first is not",
++              check_log(fourth, _posted(fourth))["status"] == EXPLORATORY and check_log(third, _posted(third))["status"] == READY)
++        names_file.write_text("records: {id: one}\n")
++        check("records.yaml: a list that cannot be read as one is refused, never passed over as if absent",
++              "holds no list `records`" in (_refusal(earlier_unblindings, fourth, spelt[1], spelt[1]["tests"]["held-out"], fourth.events()) or ""))
++        names_file.unlink()
++        fifth, sixth = _fresh(tmp, "a23n", plan=spelt[2]), _fresh(tmp, "a24n", plan=spelt[3])
++        for o in (fifth, sixth):
++            _to_registration(o)
++            open_and_review(o)
++        check("records.yaml: with no such file two spellings are two subjects, as before",
++              check_log(sixth, _posted(sixth))["status"] == READY and check_log(fifth, _posted(fifth))["status"] == READY)
++
+         study = _fresh(tmp, "a24")
+         dirty = tool("test", "simulation-study", "--study", str(study.d), "--by", "agent:b", "--model", "selftest-model", env={"PYTHONPATH": str(tmp)})
+         check("a test run with an injected Python path visible is refused (a hook that hides itself is a stated limit)",
+-- 
+2.43.0
+

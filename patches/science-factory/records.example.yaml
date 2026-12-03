@@ -1,0 +1,11 @@
+# An example records.yaml. It sits beside studies/unblindings.jsonl. A person keeps it.
+records:
+  - id: global-surface-temperature
+    names: ["GMST", "global mean surface temperature"]
+  - id: gistemp
+    names: ["GISS Surface Temperature Analysis", "GISTEMP v4"]
+  - id: noaaglobaltemp
+    names: ["GCAG", "NOAA Global Surface Temperature"]
+  - id: mur-sst
+    # doi: 10.xxxx/...   optional; a DOI is looked up like any other name
+    names: ["GHRSST Level 4 MUR Global Foundation Sea Surface Temperature Analysis"]
