@@ -43,13 +43,23 @@ one name to two records, is refused; it is never treated as absent.
 ```bash
 cd science-factory
 git apply /path/to/0001-records-yaml.patch
-uv run tools/held_out.py selftest   # 73 of 73 (68 before, 5 new)
-uv run tools/sf.py selftest         # 808 of 808 (805 before, 3 new)
-uv run tools/explore.py selftest    # 429 of 429 (no new checks)
-uv run tools/check_factory.py       # VALID
+uv run tools/held_out.py selftest
+uv run tools/sf.py selftest
+uv run tools/explore.py selftest
+uv run tools/check_factory.py
+uv run tools/check_factory.py --selftest
 ```
 
-Those four were run on the patched tree and gave the results shown.
+The patch applies cleanly to `516635b` and to the later head `9b0cecf`. On
+`9b0cecf`, every suite was run on an unpatched and a patched copy:
+
+| Suite | Unpatched | Patched |
+|---|---|---|
+| `held_out.py selftest` | 68 of 68 | 73 of 73 (5 new) |
+| `sf.py selftest` | 830 of 830 | 833 of 833 (3 new) |
+| `explore.py selftest` | 429 of 429 | 429 of 429 |
+| `check_factory.py` | VALID | VALID |
+| `check_factory.py --selftest` | 145 of 145 | 145 of 145 |
 
 ## Not done
 
