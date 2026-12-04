@@ -53,6 +53,10 @@ Those four were run on the patched tree and gave the results shown.
 
 ## Not done
 
+- **Names that change their meaning.** The file says "this name is this record",
+  with no dates. A name that pointed at one product in one release and another
+  in the next (the `GCAG` column of `datasets/global-temp`) must be left out,
+  or the tools will treat two products as one.
 - **Subjects with different keys.** `{record: X}` and `{record: X, source: Y}`
   are still two subjects.
 - **Regions.** Still compared by name.

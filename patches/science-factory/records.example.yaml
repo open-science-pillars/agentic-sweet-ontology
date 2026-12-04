@@ -5,7 +5,10 @@ records:
   - id: gistemp
     names: ["GISS Surface Temperature Analysis", "GISTEMP v4"]
   - id: noaaglobaltemp
-    names: ["GCAG", "NOAA Global Surface Temperature"]
+    names: ["NOAA Global Surface Temperature", "NOAAGlobalTemp"]
+    # Not "GCAG". In the datasets/global-temp package that column held NOAA's series in the
+    # 2017 release and holds HadCRUT5 in the 2026 release. List a name only when it has
+    # always meant this record; a name that changed its meaning would join two records.
   - id: mur-sst
     # doi: 10.xxxx/...   optional; a DOI is looked up like any other name
     names: ["GHRSST Level 4 MUR Global Foundation Sea Surface Temperature Analysis"]
